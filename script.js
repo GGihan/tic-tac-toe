@@ -96,6 +96,7 @@ const game = (() => {
         playerTwoName = "Player Two"
     ) {
         const board = gameboard();
+        let isGameOver = false;
 
         const players = [
             {
@@ -124,6 +125,11 @@ const game = (() => {
         const playRound = (column, row) => {
             console.log(`Placing ${getActivePlayer().name}'s marker at column ${column}, row ${row}...`);
 
+            if (isGameOver) {
+                console.log("The game is already over! Please start a new game.");
+                return;
+            }
+
             const validMove = board.setMarker(getActivePlayer(), column, row);
             
 
@@ -134,6 +140,7 @@ const game = (() => {
             if (board.checkWinner(getActivePlayer())) {
                 board.printBoard();
                 console.log(`${getActivePlayer().name} wins!`);
+                isGameOver = true;
                 return;
             }
 

@@ -90,71 +90,72 @@ function cell() {
     };
 }
 
+const game = (() => {
+    function gameController(
+        playerOneName = "Player One",
+        playerTwoName = "Player Two"
+    ) {
+        const board = gameboard();
 
-function gameController(
-    playerOneName = "Player One",
-    playerTwoName = "Player Two"
-) {
-    const board = gameboard();
+        const players = [
+            {
+                name: playerOneName,
+                marker: "X"
+            },
+            {
+                name: playerTwoName,
+                marker: "O"
+            }
+        ];
 
-    const players = [
-        {
-            name: playerOneName,
-            marker: "X"
-        },
-        {
-            name: playerTwoName,
-            marker: "O"
-        }
-    ];
+        let activePlayer = players[0];
 
-    let activePlayer = players[0];
-
-    const switchPlayerTurn = () => {
-        activePlayer = activePlayer === players[0] ? players[1] : players[0];
-    };
-    
-    const getActivePlayer = () => activePlayer;
-
-    const printNewRound = () => {
-        board.printBoard();
-        console.log(`${getActivePlayer().name}'s turn`);
-    };
-
-    const playRound = (column, row) => {
-        console.log(`Placing ${getActivePlayer().name}'s marker at column ${column}, row ${row}...`);
-
-        const validMove = board.setMarker(getActivePlayer(), column, row);
+        const switchPlayerTurn = () => {
+            activePlayer = activePlayer === players[0] ? players[1] : players[0];
+        };
         
+        const getActivePlayer = () => activePlayer;
 
-        if (!validMove) {
-            return;
-        }
-
-        if (board.checkWinner(getActivePlayer())) {
+        const printNewRound = () => {
             board.printBoard();
-            console.log(`${getActivePlayer().name} wins!`);
-            return;
-        }
+            console.log(`${getActivePlayer().name}'s turn`);
+        };
 
-        if (board.isBoardFull()) {
-            board.printBoard();
-            console.log("It's a tie!");
-            return;
-        }
+        const playRound = (column, row) => {
+            console.log(`Placing ${getActivePlayer().name}'s marker at column ${column}, row ${row}...`);
 
-        switchPlayerTurn();
+            const validMove = board.setMarker(getActivePlayer(), column, row);
+            
 
-        printNewRound();
-    };
+            if (!validMove) {
+                return;
+            }
 
-    return {
-        playRound,
-        getActivePlayer,
-    };
-}
+            if (board.checkWinner(getActivePlayer())) {
+                board.printBoard();
+                console.log(`${getActivePlayer().name} wins!`);
+                return;
+            }
 
-const game = gameController();
+            if (board.isBoardFull()) {
+                board.printBoard();
+                console.log("It's a tie!");
+                return;
+            }
+
+            switchPlayerTurn();
+
+            printNewRound();
+        };
+
+        return {
+            playRound,
+            getActivePlayer,
+        };
+    }
+    return gameController();
+})();
+
 
 console.log("Starting a new game!");
 game.playRound(0, 0);

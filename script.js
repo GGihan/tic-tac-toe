@@ -38,10 +38,39 @@ function gameboard() {
         console.log(boardWithCellValues);
     };
 
+    const checkWinner = (player) => {
+        for (let i = 0; i < rows; i++) {
+            if (board[i].every(cell => cell.getMarker() === player.marker)) {
+                return true;
+            }
+        }
+
+        for (let i = 0; i < columns; i++) {
+            if (board.every(row => row[i].getMarker() === player.marker)) {
+                return true;
+            }
+        }
+
+        if (board[0][0].getMarker() === player.marker && board[1][1].getMarker() === player.marker && board[2][2].getMarker() === player.marker) {
+            return true;
+        }
+
+        if (board[0][2].getMarker() === player.marker && board[1][1].getMarker() === player.marker && board[2][0].getMarker() === player.marker) {
+            return true;
+        }
+        return false;
+    };
+
+    const isBoardFull = () => {
+        return board.flatMap(row => row).every(cell => cell.getMarker() !== 0)
+    }
+
     return {
         getBoard, 
         setMarker, 
         printBoard,
+        checkWinner,
+        isBoardFull,
     };
 };
 
@@ -102,7 +131,17 @@ function gameController(
             return;
         }
 
-        // Check for win or tie.
+        if (board.checkWinner(getActivePlayer())) {
+            board.printBoard();
+            console.log(`${getActivePlayer().name} wins!`);
+            return;
+        }
+
+        if (board.isBoardFull()) {
+            board.printBoard();
+            console.log("It's a tie!");
+            return;
+        }
 
         switchPlayerTurn();
 

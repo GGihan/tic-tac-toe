@@ -24,8 +24,10 @@ function gameboard() {
         if (isCellAvailable) {
             chosenCell.changeMarker(player.marker);
             console.log(`Marker for ${player.name} set successfully!`);
+            return true;
         } else {
             console.log("This cell is not available!");
+            return false;
         }
     }
 
@@ -93,8 +95,13 @@ function gameController(
     const playRound = (column, row) => {
         console.log(`Placing ${getActivePlayer().name}'s marker at column ${column}, row ${row}...`);
 
-        board.setMarker(getActivePlayer(), column, row);
+        const validMove = board.setMarker(getActivePlayer(), column, row);
         
+
+        if (!validMove) {
+            return;
+        }
+
         // Check for win or tie.
 
         switchPlayerTurn();

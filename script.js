@@ -118,15 +118,15 @@ const game = (() => {
         const getActivePlayer = () => activePlayer;
 
         const printNewRound = () => {
-            board.printBoard();
-            console.log(`${getActivePlayer().name}'s turn`);
+            displayController.renderBoard(board.getBoard());
+            displayController.setStatusMessage(`${getActivePlayer().name}'s turn`);
         };
 
         const playRound = (column, row) => {
-            console.log(`Placing ${getActivePlayer().name}'s marker at column ${column}, row ${row}...`);
+            displayController.setStatusMessage(`Placing ${getActivePlayer().name}'s marker...`);
 
             if (isGameOver) {
-                console.log("The game is already over! Please start a new game.");
+                displayController.setStatusMessage("The game is already over! Please start a new game.");
                 return;
             }
 
@@ -134,19 +134,21 @@ const game = (() => {
             
 
             if (!validMove) {
+                displayController.setStatusMessage("This cell is not available!");
                 return;
             }
 
+            displayController.renderBoard(board.getBoard());
+
             if (board.checkWinner(getActivePlayer())) {
-                board.printBoard();
-                console.log(`${getActivePlayer().name} wins!`);
+                displayController.setStatusMessage(`${getActivePlayer().name} wins!`);
                 isGameOver = true;
                 return;
             }
 
             if (board.isBoardFull()) {
-                board.printBoard();
-                console.log("It's a tie!");
+                displayController.setStatusMessage("It's a tie!");
+                isGameOver = true;
                 return;
             }
 
@@ -158,13 +160,62 @@ const game = (() => {
         return {
             playRound,
             getActivePlayer,
+            getBoard: board.getBoard
         };
     }
     return gameController();
 })();
 
 
-console.log("Starting a new game!");
-game.playRound(0, 0);
-game.playRound(1, 1);
-game.playRound(0, 1);
+const displayController = (() => {
+    const elements = {
+        gameboardContainer: document.getElementById('gameboard-container'),
+        messageElement: document.getElementById('message'),
+    };
+
+    const renderBoard = (board) => {
+        elements.gameboardContainer.innerHTML = "";
+
+        board.forEach((row, rowIndex) => {
+            row.forEach((cell, columnIndex) => {
+                const cellElement = document.createElement('div');
+                cellElement.classList.add('cell');
+                cellElement.dataset.row = rowIndex;
+                cellElement.dataset.column = columnIndex;
+                cellElement.textContent = cell.getMarker() !== 0 ? cell.getMarker() : '';
+                elements.gameboardContainer.appendChild(cellElement);
+            });
+        });
+    };
+
+    const setStatusMessage = (message) => {
+        elements.messageElement.textContent = message;
+    };
+
+    const addBoardClickListeners = (game) => {
+        elements.gameboardContainer.addEventListener('click', (event) => {
+            const {target} = event;
+            if (target.classList.contains('cell')) {
+                const row = parseInt(target.dataset.row);
+                const column = parseInt(target.dataset.column);
+                game.playRound(column, row);
+            }
+        });
+    };
+
+    return {
+        renderBoard,
+        setStatusMessage,
+        addBoardClickListeners,
+    };
+
+})();
+
+// Initial State
+const ticTacToeGame = game;
+const initialBoard = ticTacToeGame.getBoard();
+
+displayController.renderBoard(initialBoard);
+displayController.setStatusMessage(`${ticTacToeGame.getActivePlayer().name}'s turn!`);
+
+displayController.addBoardClickListeners(ticTacToeGame);

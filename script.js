@@ -14,14 +14,9 @@ function gameboard() {
 
     const setMarker = (player, column, row) => {
 
-        const allCells = board.flatMap(row => row);
-
-        const availabableCells = allCells.filter(cell => cell.getMarker() === 0);
-
         const chosenCell = board[row][column];
-        const isCellAvailable = availabableCells.includes(chosenCell);
 
-        if (isCellAvailable) {
+        if (chosenCell.getMarker() === 0) {
             chosenCell.changeMarker(player.marker);
             console.log(`Marker for ${player.name} set successfully!`);
             return true;

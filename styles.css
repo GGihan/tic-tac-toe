@@ -7,5 +7,5 @@
 
 #gameboard-container {
     display: grid;
-    grid-template: 300px 300px 300px / 300px 300px 300px;
+    grid-template: repeat(3, 300px) / repeat(3, 300px);
 }

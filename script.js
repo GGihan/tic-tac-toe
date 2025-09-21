@@ -177,7 +177,15 @@ const displayController = (() => {
                 cellElement.classList.add('cell');
                 cellElement.dataset.row = rowIndex;
                 cellElement.dataset.column = columnIndex;
+                const marker = cell.getMarker();
                 cellElement.textContent = cell.getMarker() !== 0 ? cell.getMarker() : '';
+
+                if (marker === 'X') {
+                    cellElement.classList.add('marker-x');
+                } else if (marker === 'O') {
+                    cellElement.classList.add('marker-o');
+                }
+
                 elements.gameboardContainer.appendChild(cellElement);
             });
         });

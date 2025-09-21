@@ -1,11 +1,45 @@
-.cell {
-    width: 300px;
-    height: 300px;
+* {
+    margin: 0;
+    padding: 0;
+}
 
-    border: 1px solid black;
+body {
+    min-height: 100vh;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#game-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 #gameboard-container {
     display: grid;
     grid-template: repeat(3, 300px) / repeat(3, 300px);
+}
+
+.cell {
+    width: 300px;
+    height: 300px;
+
+    border: 1px solid black;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-size: 16rem;
+    font-weight: bold;
+}
+
+.marker-x {
+    color: blue;
+}
+
+.marker-o {
+    color: red;
 }

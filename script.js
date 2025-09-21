@@ -26,10 +26,8 @@ function gameboard() {
 
         if (chosenCell.getMarker() === 0) {
             chosenCell.changeMarker(player.marker);
-            console.log(`Marker for ${player.name} set successfully!`);
             return true;
         } else {
-            console.log("This cell is not available!");
             return false;
         }
     }
@@ -38,7 +36,6 @@ function gameboard() {
         const boardWithCellValues = board.map((row) => 
             row.map((cell) => cell.getMarker())
         );
-        console.log(boardWithCellValues);
     };
 
     const checkWinner = (player) => {

@@ -180,7 +180,12 @@ const displayController = (() => {
         gameboardContainer: document.getElementById('gameboard-container'),
         messageElement: document.getElementById('message'),
         restartButton: document.getElementById('restart-button'),
+        player1NameElement: document.getElementById('player1-name'),
+        player2NameElement: document.getElementById('player2-name'),
+        playerDialog: document.getElementById('player-dialog'),
+        playerForm: document.getElementById('player-form'),
     };
+
 
     const renderBoard = (board) => {
         elements.gameboardContainer.innerHTML = "";
@@ -209,6 +214,15 @@ const displayController = (() => {
         elements.messageElement.textContent = message;
     };
 
+    const setPlayerNames = (player1Name, player2Name) => {
+        elements.player1NameElement.textContent = player1Name;
+        elements.player2NameElement.textContent = player2Name;
+    };
+
+    const showPlayerDialog = () => {
+        elements.playerDialog.showModal();
+    };
+
     const addBoardClickListeners = (game) => {
         elements.gameboardContainer.addEventListener('click', (event) => {
             const {target} = event;
@@ -220,24 +234,50 @@ const displayController = (() => {
         });
     };
 
-    const addRestartButtonListener = (game) => {
-        elements.restartButton.addEventListener('click', game.resetGame);
+    const addRestartButtonListener = () => {
+        elements.restartButton.addEventListener('click', () => {
+            showPlayerDialog();
+            game.resetGame();
+        });
+    };
+
+    const startGame = (player1Name, player2Name) => {
+        let ticTacToeGame = game.gameController(player1Name, player2Name);
+
+        displayController.setPlayerNames(player1Name, player2Name);
+        displayController.renderBoard(ticTacToeGame.getBoard());
+        displayController.setStatusMessage(`${ticTacToeGame.getActivePlayer().name}'s turn!`);
+
+        displayController.addBoardClickListeners(ticTacToeGame);
+        displayController.addRestartButtonListener();
+    };
+
+    const setupFormSubmission = () => {
+        elements.playerForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+
+            const player1Name = document.getElementById('player1-name-input').value || "Player One";
+            const player2Name = document.getElementById('player2-name-input').value || "Player Two";
+
+            startGame(player1Name, player2Name);
+
+            elements.playerDialog.close();
+        });
     };
 
     return {
         renderBoard,
         setStatusMessage,
+        setPlayerNames,
+        showPlayerDialog,
         addBoardClickListeners,
         addRestartButtonListener,
+        setupFormSubmission,
     };
 
 })();
 
 // Initial State
-const ticTacToeGame = game.gameController();
 
-displayController.renderBoard(ticTacToeGame.getBoard());
-displayController.setStatusMessage(`${ticTacToeGame.getActivePlayer().name}'s turn!`);
-
-displayController.addBoardClickListeners(ticTacToeGame);
-displayController.addRestartButtonListener(ticTacToeGame);
+displayController.showPlayerDialog();
+displayController.setupFormSubmission();

@@ -1,16 +1,24 @@
 function gameboard() {
     const rows = 3;
     const columns = 3;
-    const board = [];
+    let board = [];
 
-    for (let i = 0; i < rows; i++) {
-        board[i] = [];
-        for (let j = 0; j < columns; j++) {
-            board[i].push(cell());
+    const initializeBoard = () => {
+        board = [];
+        for (let i = 0; i < rows; i++) {
+            board[i] = [];
+            for (let j = 0; j < columns; j++) {
+                board[i].push(cell());
+            }
         }
-    }
+    };
+    initializeBoard();
 
     const getBoard = () => board;
+
+    const resetBoard = () => {
+        initializeBoard();
+    };
 
     const setMarker = (player, column, row) => {
 
@@ -66,6 +74,7 @@ function gameboard() {
         printBoard,
         checkWinner,
         isBoardFull,
+        resetBoard,
     };
 };
 
@@ -118,7 +127,6 @@ const game = (() => {
         };
 
         const playRound = (column, row) => {
-            displayController.setStatusMessage(`Placing ${getActivePlayer().name}'s marker...`);
 
             if (isGameOver) {
                 displayController.setStatusMessage("The game is already over! Please start a new game.");
@@ -152,13 +160,21 @@ const game = (() => {
             printNewRound();
         };
 
+        const resetGame = () => {
+            board.resetBoard();
+            isGameOver = false;
+            activePlayer = players[0];
+            printNewRound();
+        };
+
         return {
             playRound,
             getActivePlayer,
-            getBoard: board.getBoard
+            getBoard: board.getBoard,
+            resetGame,
         };
     }
-    return gameController();
+    return {gameController};
 })();
 
 
@@ -166,6 +182,7 @@ const displayController = (() => {
     const elements = {
         gameboardContainer: document.getElementById('gameboard-container'),
         messageElement: document.getElementById('message'),
+        restartButton: document.getElementById('restart-button'),
     };
 
     const renderBoard = (board) => {
@@ -206,19 +223,24 @@ const displayController = (() => {
         });
     };
 
+    const addRestartButtonListener = (game) => {
+        elements.restartButton.addEventListener('click', game.resetGame);
+    };
+
     return {
         renderBoard,
         setStatusMessage,
         addBoardClickListeners,
+        addRestartButtonListener,
     };
 
 })();
 
 // Initial State
-const ticTacToeGame = game;
-const initialBoard = ticTacToeGame.getBoard();
+const ticTacToeGame = game.gameController();
 
-displayController.renderBoard(initialBoard);
+displayController.renderBoard(ticTacToeGame.getBoard());
 displayController.setStatusMessage(`${ticTacToeGame.getActivePlayer().name}'s turn!`);
 
 displayController.addBoardClickListeners(ticTacToeGame);
+displayController.addRestartButtonListener(ticTacToeGame);

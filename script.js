@@ -180,6 +180,7 @@ const displayController = (() => {
         gameboardContainer: document.getElementById('gameboard-container'),
         messageElement: document.getElementById('message'),
         restartButton: document.getElementById('restart-button'),
+        nextRoundButton: document.getElementById('next-round-button'),
         player1NameElement: document.getElementById('player1-name'),
         player2NameElement: document.getElementById('player2-name'),
         playerDialog: document.getElementById('player-dialog'),
@@ -234,12 +235,18 @@ const displayController = (() => {
         });
     };
 
-    const addRestartButtonListener = () => {
+    const addRestartButtonListener = (game) => {
         elements.restartButton.addEventListener('click', () => {
             showPlayerDialog();
             game.resetGame();
         });
     };
+
+    const addNextRoundButtonListener = (game) => {
+        elements.nextRoundButton.addEventListener('click', () => {
+            game.resetGame();
+        });
+    }
 
     const startGame = (player1Name, player2Name) => {
         let ticTacToeGame = game.gameController(player1Name, player2Name);
@@ -249,7 +256,9 @@ const displayController = (() => {
         displayController.setStatusMessage(`${ticTacToeGame.getActivePlayer().name}'s turn!`);
 
         displayController.addBoardClickListeners(ticTacToeGame);
-        displayController.addRestartButtonListener();
+        displayController.addRestartButtonListener(ticTacToeGame);
+
+        displayController.addNextRoundButtonListener(ticTacToeGame);
     };
 
     const setupFormSubmission = () => {
@@ -273,6 +282,7 @@ const displayController = (() => {
         addBoardClickListeners,
         addRestartButtonListener,
         setupFormSubmission,
+        addNextRoundButtonListener,
     };
 
 })();

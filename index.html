@@ -12,28 +12,28 @@
         <div id="gameboard-container"></div>
         <div id="game-interface">
             <div id="player-display">
-                <div id="player-scores">
+                <div id="player1-display">
                     <div id="player1-score">0</div>
-                    <div id="player2-score">0</div>
+                    <div id="player1-name">Player One</div>                   
                 </div>
-                <div id="player-names">
-                    <div id="player1-name">Player One</div>
+                <div id="player2-display">
+                    <div id="player2-score">0</div>
                     <div id="player2-name">Player Two</div>
                 </div>
-
-                <dialog id="player-dialog">
-                    <form method="dialog" id="player-form">
-                        <label for="player1-name-input">Player One's Name (X):</label>
-                        <input type="text" id="player1-name-input" name="player1" Value="Player One" required />
-                        
-                        <label for="player2-name-input">Player Two's Name (O):</label>
-                        <input type="text" id="player2-name-input" name="player2" value="Player Two" required />
-
-                        <button type="submit" id="start-game-button">Start Game</button>
-                    </form>
-                </dialog>
             </div>
 
+            <dialog id="player-dialog">
+                <form method="dialog" id="player-form">
+                    <label for="player1-name-input">Player One's Name (X):</label>
+                    <input type="text" id="player1-name-input" name="player1" Value="Player One" required maxlength="16" />
+                    
+                    <label for="player2-name-input">Player Two's Name (O):</label>
+                    <input type="text" id="player2-name-input" name="player2" value="Player Two" required maxlength="16" />
+
+                    <button type="submit" id="start-game-button">Start Game</button>
+                </form>
+            </dialog>
+            
             <div id="message"></div>
             <div id="game-control">
                 <button id="restart-button">Restart Game</button>

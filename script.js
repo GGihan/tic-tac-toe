@@ -102,11 +102,13 @@ const game = (() => {
         const players = [
             {
                 name: playerOneName,
-                marker: "X"
+                marker: "X",
+                score: 0
             },
             {
                 name: playerTwoName,
-                marker: "O"
+                marker: "O",
+                score: 0
             }
         ];
 
@@ -141,8 +143,10 @@ const game = (() => {
             displayController.renderBoard(board.getBoard());
 
             if (board.checkWinner(getActivePlayer())) {
+                getActivePlayer().score++;
                 displayController.setStatusMessage(`${getActivePlayer().name} wins!`);
                 isGameOver = true;
+                displayController.updateScoreDisplay(players);
                 return;
             }
 
@@ -157,18 +161,26 @@ const game = (() => {
             printNewRound();
         };
 
-        const resetGame = () => {
+        const resetBoardOnly = () => {
             board.resetBoard();
             isGameOver = false;
             activePlayer = players[0];
+            displayController.updateScoreDisplay(players);
             printNewRound();
+        };
+
+        const resetScoresAndBoard = () => {
+            players.forEach(player => player.score = 0);
+            resetBoardOnly();
         };
 
         return {
             playRound,
             getActivePlayer,
             getBoard: board.getBoard,
-            resetGame,
+            resetBoardOnly,
+            resetScoresAndBoard,
+            getPlayers: () => [...players],
         };
     }
     return {gameController};
@@ -182,7 +194,9 @@ const displayController = (() => {
         restartButton: document.getElementById('restart-button'),
         nextRoundButton: document.getElementById('next-round-button'),
         player1NameElement: document.getElementById('player1-name'),
+        player1ScoreElement: document.getElementById('player1-score'),
         player2NameElement: document.getElementById('player2-name'),
+        player2ScoreElement: document.getElementById('player2-score'),
         playerDialog: document.getElementById('player-dialog'),
         playerForm: document.getElementById('player-form'),
     };
@@ -220,6 +234,11 @@ const displayController = (() => {
         elements.player2NameElement.textContent = player2Name;
     };
 
+    const updateScoreDisplay = (players) => {
+        elements.player1ScoreElement.textContent = players[0].score;
+        elements.player2ScoreElement.textContent = players[1].score;
+    }
+
     const showPlayerDialog = () => {
         elements.playerDialog.showModal();
     };
@@ -238,13 +257,13 @@ const displayController = (() => {
     const addRestartButtonListener = (game) => {
         elements.restartButton.addEventListener('click', () => {
             showPlayerDialog();
-            game.resetGame();
+            game.resetScoresAndBoard();
         });
     };
 
     const addNextRoundButtonListener = (game) => {
         elements.nextRoundButton.addEventListener('click', () => {
-            game.resetGame();
+            game.resetBoardOnly();
         });
     }
 
@@ -254,6 +273,7 @@ const displayController = (() => {
         displayController.setPlayerNames(player1Name, player2Name);
         displayController.renderBoard(ticTacToeGame.getBoard());
         displayController.setStatusMessage(`${ticTacToeGame.getActivePlayer().name}'s turn!`);
+        displayController.updateScoreDisplay(ticTacToeGame.getPlayers());
 
         displayController.addBoardClickListeners(ticTacToeGame);
         displayController.addRestartButtonListener(ticTacToeGame);
@@ -283,6 +303,7 @@ const displayController = (() => {
         addRestartButtonListener,
         setupFormSubmission,
         addNextRoundButtonListener,
+        updateScoreDisplay,
     };
 
 })();
